@@ -1,0 +1,63 @@
+name: render-preview
+# PREVIEW ONLY — low resolution, partial range. Never the final film.
+on:
+  workflow_dispatch:
+    inputs:
+      start_frame: { description: "first frame", default: "0" }
+      end_frame: { description: "last frame (inclusive)", default: "899" }
+      scale: { description: "render scale (0.5 = 960x540)", default: "0.5" }
+      stills: { description: "also render one still per shot + contact sheets", type: boolean, default: true }
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      NARRATION_URL: ${{ secrets.NARRATION_URL }}
+      MUSIC_URL: ${{ secrets.MUSIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: System libraries for headless Chromium + FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg imagemagick libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm1 libcups2t64 libcairo2 libpango-1.0-0 || true
+      - run: npm ci
+      - name: Fetch private audio inputs (not stored in git)
+        run: |
+          mkdir -p public/audio out
+          curl -sSL -o public/audio/narration.wav "$NARRATION_URL"
+          curl -sSL -o public/audio/music.mp3 "$MUSIC_URL"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 public/audio/narration.wav
+      - name: Re-run narration analysis and compare with committed timing
+        run: |
+          cp src/data/timing.json out/timing.committed.json
+          node scripts/analyze-audio.mjs public/audio/narration.wav
+          cmp src/data/timing.json out/timing.committed.json && echo "timing identical" || echo "::warning::timing differs from committed"
+      - run: npx tsx scripts/validate.mjs
+      - name: Mix audio (narration + ducked music + SFX)
+        run: npx tsx scripts/build-audio.mjs public/audio/narration.wav public/audio/music.mp3 out/audio
+      - name: Render PREVIEW chunk
+        env: { SCALE: ${{ inputs.scale }} }
+        run: node scripts/render-chunk.mjs ${{ inputs.start_frame }} ${{ inputs.end_frame }} out/preview/chunk-000.mp4
+      - name: Mux preview with matching audio slice + SRT
+        run: |
+          S=$(python3 -c "print(${{ inputs.start_frame }}/30)"); D=$(python3 -c "print((${{ inputs.end_frame }}-${{ inputs.start_frame }}+1)/30)")
+          ffmpeg -y -i out/preview/chunk-000.mp4 -ss $S -t $D -i out/audio/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -shortest out/preview/PREVIEW-NOT-FINAL.mp4
+          node scripts/build-subtitles.mjs out/preview/PREVIEW.bn.srt
+      - name: Stills + contact sheets (visual QC)
+        if: ${{ inputs.stills }}
+        run: bash scripts/qc-sheets.sh out/qc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PREVIEW-NOT-FINAL-${{ github.run_number }}
+          path: |
+            out/preview/PREVIEW-NOT-FINAL.mp4
+            out/preview/PREVIEW.bn.srt
+            out/qc/*.jpg
+            docs/alignment-report.md
+          retention-days: 14

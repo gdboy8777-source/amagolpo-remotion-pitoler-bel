@@ -1,0 +1,34 @@
+name: quality-check
+# Re-runs the automated checks on a finished render-final artifact. Human visual inspection remains a separate mandatory step.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "render-final run id", required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: System libraries for headless Chromium + FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg imagemagick libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm1 libcups2t64 libcairo2 libpango-1.0-0 || true
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: AmaGolpo-pitoler-bel-FINAL-*
+          path: out/final
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: node_modules/.bin/tsx scripts/qc.mjs out/final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: qc-report-${{ inputs.run_id }}, path: out/final/qc-report.md }

@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "validate": "tsx scripts/validate.mjs",
+    "docs": "tsx scripts/build-docs.mjs",
+    "analyze": "node scripts/analyze-audio.mjs",
+    "subtitles": "node scripts/build-subtitles.mjs",
+    "studio": "remotion studio src/film/index.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.550",
@@ -28,6 +33,7 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",
     "tailwindcss": "4.1.17",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "vite-plugin-singlefile": "2.3.0"
