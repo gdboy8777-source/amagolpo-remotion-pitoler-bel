@@ -121,5 +121,7 @@ jobs:
           retention-days: 30
       - name: GitHub Release (optional)
         if: ${{ inputs.publish_release }}
-        env: { GH_TOKEN: ${{ github.token }} }
-        run: gh release create "final-${{ github.run_number }}" out/final/* --title "পিতলের বেল — final render #${{ github.run_number }}" --notes "Rendered by GitHub Actions run ${{ github.run_id }}. See qc-report.md."
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "final-${{ github.run_number }}" out/final/* --title "Pitoler Bel final render ${{ github.run_number }}" --notes "Rendered by GitHub Actions run ${{ github.run_id }}. See qc-report.md."

@@ -31,4 +31,6 @@ jobs:
       - run: node_modules/.bin/tsx scripts/qc.mjs out/final
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: qc-report-${{ inputs.run_id }}, path: out/final/qc-report.md }
+        with:
+          name: qc-report-${{ inputs.run_id }}
+          path: out/final/qc-report.md

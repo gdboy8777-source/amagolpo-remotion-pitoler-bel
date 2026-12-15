@@ -42,7 +42,8 @@ jobs:
       - name: Mix audio (narration + ducked music + SFX)
         run: npx tsx scripts/build-audio.mjs public/audio/narration.wav public/audio/music.mp3 out/audio
       - name: Render PREVIEW chunk
-        env: { SCALE: ${{ inputs.scale }} }
+        env:
+          SCALE: ${{ inputs.scale }}
         run: node scripts/render-chunk.mjs ${{ inputs.start_frame }} ${{ inputs.end_frame }} out/preview/chunk-000.mp4
       - name: Mux preview with matching audio slice + SRT
         run: |
