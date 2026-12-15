@@ -9,9 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/noise": "4.0.550",
+    "@remotion/player": "4.0.550",
+    "@remotion/renderer": "4.0.550",
     "clsx": "2.1.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "remotion": "4.0.550",
     "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
