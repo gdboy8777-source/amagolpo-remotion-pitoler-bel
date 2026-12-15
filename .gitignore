@@ -1,0 +1,16 @@
+node_modules/
+dist/
+out/
+build/
+.remotion/
+tmp/
+*.log
+.env
+.env.*
+# Large / non-redistributable media is fetched securely at workflow time, never committed
+public/audio/*.wav
+public/audio/*.mp3
+public/audio/*.m4a
+*.mp4
+*.mov
+*.wav
