@@ -340,8 +340,8 @@ const Bazaar = ({ f, v, camX }: SetProps): SetOut => {
             {[0, 1, 2].map((i) => <g key={i} transform={`translate(${380 + i * 70},556) scale(1.05)`}><Sack /></g>)}
             <g transform="translate(700,640)"><Table w={170} h={118} /></g>
             <g transform="translate(700,520) scale(0.9)"><path d="M -40,0 l 0,-40 h 80 v 40 Z" fill="#fffaf0" {...S} strokeWidth={3} /></g>
-            <path d="M 560,380 v 40" stroke={INK} strokeWidth={3} />
-            <g transform="translate(560,432)"><circle r={18} fill="#d9a431" {...S} strokeWidth={3} /><path d="M -30,0 h 60" stroke={INK} strokeWidth={4} /></g>
+            <path d="M 560,440 v 30" stroke={INK} strokeWidth={3} />
+            <g transform="translate(560,490)"><circle r={18} fill="#d9a431" {...S} strokeWidth={3} /><path d="M -30,0 h 60" stroke={INK} strokeWidth={4} /></g>
           </g>
         ))}
         {shop(960, 360, "ফার্মেসি", "#3b5b8c", "#8e8f98", 3, <g><rect x={1000} y={470} width={280} height={150} fill="#e7e0cf" {...S} strokeWidth={3} />{[0, 1, 2].map((i) => <rect key={i} x={1020 + i * 86} y={486} width={70} height={110} fill="#f7f0e0" stroke={INK} strokeWidth={3} />)}</g>)}
